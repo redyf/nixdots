@@ -29,6 +29,8 @@
     };
 
     system = {
+      # Needs keys first: `sudo sbctl create-keys` (see AGENTS.md).
+      boot.secureBoot.enable = true;
       intel.enable = true;
       mime-types.enable = true;
       power-management.enable = true;

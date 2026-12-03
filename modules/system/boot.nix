@@ -2,6 +2,7 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
 }:
 
@@ -9,7 +10,13 @@ let
   cfg = config.myConfig.system.boot;
 in
 {
-  options.myConfig.system.boot.enable = lib.mkEnableOption "boot";
+  imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
+
+  options.myConfig.system.boot = {
+    enable = lib.mkEnableOption "boot";
+    # Replaces GRUB with systemd-boot + signed UKIs. Keys: `sudo sbctl create-keys`.
+    secureBoot.enable = lib.mkEnableOption "Secure Boot via lanzaboote";
+  };
 
   config = lib.mkIf cfg.enable {
     boot = {
@@ -24,7 +31,7 @@ in
           canTouchEfiVariables = true;
         };
         grub = {
-          enable = true;
+          enable = !cfg.secureBoot.enable;
           device = "nodev";
           efiSupport = true;
           useOSProber = true;
@@ -42,8 +49,16 @@ in
     };
     environment.systemPackages = [
       pkgs.sbctl
-      pkgs.os-prober
       pkgs.efibootmgr
-    ];
+    ]
+    ++ lib.optional (!cfg.secureBoot.enable) pkgs.os-prober;
+
+    # lanzaboote replaces the systemd-boot module; Windows on the same ESP is listed by systemd-boot itself.
+    boot.loader.systemd-boot.enable = lib.mkIf cfg.secureBoot.enable (lib.mkForce false);
+    boot.lanzaboote = lib.mkIf cfg.secureBoot.enable {
+      enable = true;
+      pkiBundle = "/var/lib/sbctl";
+      configurationLimit = 8; # unlimited by default; the ESP is small
+    };
   };
 }

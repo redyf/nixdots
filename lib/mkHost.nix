@@ -23,7 +23,7 @@ inputs.nixpkgs.lib.nixosSystem {
     }
     ../hosts/${hostname}/configuration.nix
     # Input modules every host needs (modules/ sets their options). Feature
-    # specific ones (hyprland, serpantinum, nvibrant) are imported by roles.
+    # specific ones (hyprland, serpantinum ) are imported by roles.
     inputs.stylix.nixosModules.stylix
     inputs.sops-nix.nixosModules.sops
   ]

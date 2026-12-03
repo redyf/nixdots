@@ -32,6 +32,7 @@
 ## Nix-Specific Gotchas
 - `treefmt.nix` (and `.statix.toml` for manual statix runs) exclude `hosts/*/hardware-configuration.nix`; keep those generated files out of lint noise.
 - `hosts/desktop/secrets.yaml` is managed by `sops-nix`; `hosts/desktop/configuration.nix` expects `myConfig.system.sops.enable = true`; the user comes from `meta.nix`.
+- `desktop` boots with lanzaboote (`myConfig.system.boot.secureBoot.enable`, systemd-boot instead of GRUB). Keys live in `/var/lib/sbctl` (`sudo sbctl create-keys` before the first switch); enroll with `sbctl enroll-keys --microsoft` (needed for Windows and the GPU option ROM).
 - `.sops.yaml` defines creation rules for `hosts/desktop/secrets.yaml` and `hosts/selene/secrets.yaml`. Both hosts take the user password from sops (selene derives its age key from the SSH host key, `keyFile = null`).
 - `hosts/desktop/disko.nix` and `hosts/selene/disko.nix` are parameterized with a required `device`; keep destructive disk choices explicit.
 - `modules/cli/nh.nix` defaults the flake path to `${homeDirectory}/opensource/nixdots`, but `myConfig.cli.nh.flakePath` can override it.
@@ -39,7 +40,7 @@
 - `font-flake` is a local-path flake input (`ci/font-flake-fallback/`) that exposes `tx02`, `monolisa`, `berkeley-mono` and `sf-mono` as JetBrains Mono Nerd Font. The real private fonts are not in this repo; use them with `--override-input font-flake github:redyf/font-flake`.
 - Home Manager runs standalone and cannot see the NixOS configuration; nothing checks that the two layers agree (see "Dependencies between the NixOS and Home Manager layers" in `README.md`).
 - Flakes only see files tracked by git: `git add` new files before building.
-- Feature-specific input modules (hyprland, serpantinum, nvibrant) are imported by the `workstation` and `nvidia` roles, not by `mkHost`.
+- Feature-specific input modules (hyprland, serpantinum) are imported by the `workstation` and `nvidia` roles, not by `mkHost`.
 
 ## Public Reuse / Onboarding
 - Prefer `hosts/example` and `users/example.nix` over telling users to install `.#desktop` or `.#selene`.
