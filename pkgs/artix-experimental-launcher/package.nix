@@ -7,12 +7,11 @@
 
 let
   pname = "artix-experimental-launcher";
-  version = "5.6.1";
+  version = "8.1.0";
 
-  # The download is a zip holding a single AppImage.
   zip = fetchzip {
     url = "https://chaoslabs.artix.com/Ruffle/${version}/ArtixGamesLauncher-BattleOnEngine-${version}-linux-x64.zip";
-    hash = "sha256-7Z28WMQFbanpExNuT9i4vP9cXtq8Yc7qaPvpOQl1YDM=";
+    hash = "sha256-MjoJ+LGZRhEfgJwytmXhsU5xkKOfl6U5LTOZjB+Wnh8=";
     stripRoot = false;
   };
 
